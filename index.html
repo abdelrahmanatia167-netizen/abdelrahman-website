@@ -91,7 +91,7 @@ h1,h2,h3,h4,p{margin:0}
 /* ===== header (floating pill) ===== */
 .hdr{position:sticky;top:0;z-index:60;padding:10px 12px 0;pointer-events:none}
 .hdr-in{pointer-events:auto;position:relative;margin:0 auto;max-width:1120px;height:62px;display:flex;align-items:center;gap:10px;padding:7px 8px;padding-inline-start:9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);box-shadow:0 8px 30px -14px rgba(2,6,23,.45);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);transition:max-width .45s var(--ease),height .35s var(--ease),box-shadow .3s,background .3s}
-.hdr.sc .hdr-in{max-width:980px;height:56px;box-shadow:0 14px 40px -14px rgba(2,6,23,.6)}
+.hdr.sc .hdr-in{box-shadow:0 14px 40px -14px rgba(2,6,23,.6)}
 .hdr-prog{position:absolute;inset-inline:22px;bottom:-1px;height:2px;border-radius:2px;overflow:hidden;pointer-events:none}
 .hdr-prog i{display:block;height:100%;width:100%;transform-origin:var(--po,right);transform:scaleX(var(--sp,0));background:linear-gradient(90deg,var(--p),var(--s),var(--a))}
 [dir=ltr] .hdr-prog i{--po:left}
@@ -128,10 +128,10 @@ h1,h2,h3,h4,p{margin:0}
 .sh p{margin-top:12px;color:var(--mut);max-width:640px;margin-inline:auto}
 .sh .bar{width:64px;height:4px;border-radius:9px;margin:16px auto 0;background:linear-gradient(90deg,var(--p),var(--a));transform-origin:center;transition:transform .8s var(--ease) .15s;transform:scaleX(.2)}
 .sh.in .bar{transform:none}
-.rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.rv{opacity:0;transition:opacity .8s var(--ease)}
 .rv.in{opacity:1;transform:none}.card.rv{transition:opacity .7s var(--ease),transform .8s var(--ease),border-color .3s,box-shadow .4s}.card.rv.in{transition:opacity .7s var(--ease),transform .45s var(--ease),border-color .3s,box-shadow .4s}
 .flash .sh h2{animation:flash 1s ease}
-@keyframes flash{35%{transform:scale(1.04);color:var(--p)}}
+@keyframes flash{35%{color:var(--p)}}
 .grad{background:linear-gradient(120deg,#2563eb,#7c3aed,#06b6d4,#2563eb);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gshift 8s linear infinite}
 @keyframes gshift{to{background-position:-250% 0}}
 
@@ -554,6 +554,25 @@ html:not(.dark) .card{box-shadow:0 10px 30px -22px rgba(15,23,42,.35)}
 .adm-cf{display:flex;gap:8px;align-items:flex-end}.adm-cf textarea{flex:1;min-height:44px;max-height:120px;resize:none}
 .adm-cf button{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--p),var(--s))}
 
+/* ===== وضع الثبات: لا حركة تلقائية (الافتراضي) ===== */
+body.still .bl,body.still .bgrid,body.still .pf-r,body.still .pf-d,body.still .grad,body.still .cb-ring,body.still .cb-ic .d,body.still .badge .dot,body.still .tk-track,body.still .au-hero::before{animation:none!important}
+body.still .rv{opacity:1!important;transform:none!important;transition:none!important}
+body.still .sh .bar{transform:none;transition:none}
+body.still .skill-b i{width:var(--w);transition:none}
+body.still .pf{transform:none!important}
+body.still .gm figure,body.still .mas figure,body.still .pj .cv,body.still .gm figure.ld{animation:none!important;opacity:1;transform:none}
+body.still .gm figure:not(.ld),body.still .pj .cv:not(.ld){background-image:none}
+body.still .ticker{justify-content:center}
+body.still .tk-track{margin:0 auto;padding-inline:0}
+body.still .tk-track span:last-child::after{display:none}
+body.still .mrow{animation:none}
+body.still .flash .sh h2{animation:none}
+
+/* ===== ثبات الصفحة نفسها: لا اهتزاز جانبي ولا قفز عند فتح النوافذ ===== */
+html{overflow-x:clip;overscroll-behavior-x:none;scrollbar-gutter:stable}
+body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+main,.hero,.sec,footer{overflow-x:clip}
+
 </style>
 </head>
 <body class="loading">
@@ -869,7 +888,7 @@ sections:[
  {id:'contact',type:'contact',visible:true,nav:true,title:'تواصل معي',sub:'للطلبات والاستفسارات المباشرة: الموقع الجغرافي، الهاتف، البريد الإلكتروني.',navLabel:'تواصل'}
 ],
 labels:{},tr:{},
-design:{p:'#2563eb',s:'#7c3aed',a:'#06b6d4',font:'Cairo',fontCustom:'',theme:'dark',bg:'full',fx:'mix',bgDark:'',bgLight:'',shapes:true,clickFx:true,protect:true},
+design:{p:'#2563eb',s:'#7c3aed',a:'#06b6d4',font:'Cairo',fontCustom:'',theme:'dark',ambient:'on',bg:'full',fx:'mix',bgDark:'',bgLight:'',shapes:true,clickFx:true,protect:true},
 ui:{loader:true,loaderText:'',ticker:true,tickerText:'',chat:true,reviewForm:true},
 seo:{title:'',desc:''},footer:{text:''}};
 const BUILTIN=['hero','about','services','portfolio','experience','reviews','social','contact'];
@@ -1059,8 +1078,8 @@ function renderTicker(){
  const items=(S.ui.tickerText||'').split('|').map(x=>x.trim()).filter(Boolean);
  const list=items.length?items:[S.name+' • '+S.title];
  const one=list.map(t=>`<span>${esc(t)}</span>`).join('');
- const rep=one.repeat(Math.max(2,Math.ceil(8/list.length)));
- if($('tkA').dataset.k!==hash(rep)){$('tkA').dataset.k=hash(rep);$('tkA').innerHTML=rep;$('tkB').innerHTML=rep}
+ const still=S.design.ambient==='off',rep=still?one:one.repeat(Math.max(2,Math.ceil(8/list.length))),key=hash(rep+still);
+ if($('tkA').dataset.k!==key){$('tkA').dataset.k=key;$('tkA').innerHTML=rep;$('tkB').innerHTML=still?'':rep}
 }
 function renderFooter(){
  const k=hash(L('rights')+S.name+(S.footer.text||''));const f=$('footer');
@@ -1082,7 +1101,7 @@ function applyDesign(){
  applyFont(d.font,d.fontCustom);
  if(hexOk(d.bgDark))r.style.setProperty('--bgd',d.bgDark);else r.style.removeProperty('--bgd');if(hexOk(d.bgLight))r.style.setProperty('--bgl',d.bgLight);else r.style.removeProperty('--bgl');
  const b=document.body.classList;
- b.toggle('no-clickfx',d.fx==='off'||d.clickFx===false);b.toggle('no-ticker',u.ticker===false);b.toggle('no-chat',u.chat===false);
+ b.toggle('no-clickfx',d.fx==='off'||d.clickFx===false);b.toggle('still',d.ambient==='off');b.toggle('no-ticker',u.ticker===false);b.toggle('no-chat',u.chat===false);
  if(!LS.get('theme')){const t=d.theme||S.theme||'dark';const dark=t==='system'?matchMedia('(prefers-color-scheme:dark)').matches:t!=='light';r.classList.toggle('dark',dark)}
  const logo=S.logo||D.logo;$('headerLogo').src=SMALL[logo]||safeUrl(logo)||'logo-sm.jpg';
  const ic=document.querySelector('link[rel=icon]');if(ic)ic.href=SMALL[logo]?'icon-192.png':(safeUrl(logo)||'icon-192.png');
@@ -1188,7 +1207,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#hdr'))$('mobileNav'
 /* ---- الثيم واللغة ---- */
 function toggleTheme(e){
  const x=e&&e.clientX!=null?e.clientX:innerWidth/2,y=e&&e.clientY!=null?e.clientY:0;
- const flip=()=>{const r=document.documentElement;r.classList.toggle('dark');const t=r.classList.contains('dark')?'dark':'light';S.theme=t;LS.set('theme',t);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='dark'?'#020617':'#f8fafc')};
+ const flip=()=>{const r=document.documentElement;r.classList.toggle('dark');const t=r.classList.contains('dark')?'dark':'light';S.theme=t;LS.set('theme',t);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='dark'?'#020617':'#f8fafc');if(BG.mode==='full'&&!BG.run)raf(bgDraw)};
  if(document.startViewTransition&&!reduce){document.documentElement.style.setProperty('--vx',x+'px');document.documentElement.style.setProperty('--vy',y+'px');try{document.startViewTransition(flip);return}catch{}}
  flip();
 }
@@ -1229,7 +1248,7 @@ function bgResize(){
  BG.sh=Array.from({length:ns},(_,i)=>mkShape(i));BG.dots=Array.from({length:nd},mkDot);
 }
 function bgUpdate(dt){
- const k=dt/16.7;BG.sy=window.scrollY||0;
+ const k=dt/16.7;BG.sy=0;
  const wrap=o=>{if(o.x<-70)o.x=BG.w+70;else if(o.x>BG.w+70)o.x=-70;if(o.y<-70)o.y=BG.h+70;else if(o.y>BG.h+70)o.y=-70};
  const push=(o,px,py,R,F)=>{const dx=px-BG.mx,dy=py-BG.my,d2=dx*dx+dy*dy;if(d2<R*R&&d2>1){const d=Math.sqrt(d2),f=(R-d)/R*F*k;o.vox+=dx/d*f;o.voy+=dy/d*f}
   for(const w of BG.waves){const wx=px-w.x,wy=py-w.y,d=Math.sqrt(wx*wx+wy*wy);if(d>1&&Math.abs(d-w.r)<50){const f=w.a*2.4*k;o.vox+=wx/d*f;o.voy+=wy/d*f}}};
@@ -1279,13 +1298,13 @@ function bgConfig(){
  bgColors();
  if(mode!=='full'){BG.run=false;return}
  bgResize();
- if(reduce){BG.run=false;bgUpdate(0);bgDraw();return}
+ if(reduce||document.body.classList.contains('still')){BG.run=false;BG.sy=0;bgUpdate(0);BG.sy=0;bgDraw();return}
  if(!BG.run){BG.run=true;BG.last=0;raf(bgFrame)}
 }
 addEventListener('pointermove',e=>{BG.mx=e.clientX;BG.my=e.clientY},{passive:true});
 document.addEventListener('pointerleave',()=>{BG.mx=BG.my=-9999});
 addEventListener('pointerup',e=>{if(e.pointerType==='touch')setTimeout(()=>{BG.mx=BG.my=-9999},350)},{passive:true});
-let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(BG.mode==='full')bgResize();fxSize()},120)},{passive:true});
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(BG.mode==='full'){bgResize();if(!BG.run){BG.sy=0;bgDraw()}}fxSize()},120)},{passive:true});
 
 /* رسوم الضغط (Canvas) */
 const FX={p:[],r:[],run:false,dpr:1,last:0};
@@ -1350,7 +1369,7 @@ if(fine&&!reduce){
   if(mx)return;mx=raf(()=>{
    mx=null;const c=e.target.closest?.('.card');
    if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}
-   const hv=e.target.closest?.('.hero-v'),pf=$('pf');
+   const hv=document.body.classList.contains('still')?null:e.target.closest?.('.hero-v'),pf=$('pf');
    if(pf){if(hv){const r=hv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;pf.style.transform=`rotateY(${px*10}deg) rotateX(${-py*10}deg)`}else pf.style.transform=''}
   });
  },{passive:true});
@@ -2322,7 +2341,7 @@ const VIEWS={
    <div class="pre">${PRESETS.map((p,i)=>`<button type="button" data-preset="${i}"><i style="background:linear-gradient(135deg,${p[1]},${p[2]},${p[3]})"></i>${p[0]}</button>`).join('')}</div>
    <div class="chk">${cp('design.p','اللون الأساسي','#2563eb')}${cp('design.s','اللون الثانوي','#7c3aed')}${cp('design.a','اللون المساعد','#06b6d4')}${cp('design.bgDark','خلفية الوضع الليلي','#020617')}${cp('design.bgLight','خلفية الوضع النهاري','#f8fafc')}<button id="resetColors" class="bsm">إرجاع الألوان الأصلية</button></div>
    <p class="sub" style="margin:10px 0 0">الألوان تنطبق على الأزرار والخلفية المتحركة ورسوم الضغط والمحادثة في الوضعين.</p></div>
-  <div class="ac"><h4><i class="fa-solid fa-wand-magic-sparkles"></i> الخلفية ورسوم التفاعل</h4><div class="ag">${SEL('الخلفية المتحركة','design.bg',[['full','كاملة (أشكال + شبكة نقاط + توهج)'],['soft','خفيفة (توهج وشبكة فقط)'],['off','بدون']])}${SEL('رسوم الضغط','design.fx',[['mix','متنوعة (تتبدل كل ضغطة)'],['confetti','قصاصات ملونة'],['rings','دوائر وموجات'],['sparkle','نجوم لامعة'],['off','بدون']])}</div></div>
+  <div class="ac"><h4><i class="fa-solid fa-wand-magic-sparkles"></i> الخلفية ورسوم التفاعل</h4><div class="ag">${SEL('حركة عناصر الموقع (الخلفية والأشكال والشريط)','design.ambient',[['on','شغّالة (الصفحة نفسها ثابتة)'],['off','متوقفة تمامًا']])}${SEL('شكل الخلفية','design.bg',[['full','كاملة (أشكال + شبكة نقاط + توهج)'],['soft','خفيفة (توهج وشبكة فقط)'],['off','بدون']])}${SEL('رسوم الضغط','design.fx',[['mix','متنوعة (تتبدل كل ضغطة)'],['confetti','قصاصات ملونة'],['rings','دوائر وموجات'],['sparkle','نجوم لامعة'],['off','بدون']])}</div></div>
   <div class="ac"><h4><i class="fa-solid fa-font"></i> الخط (${A.FONTS.length} خط عربي)</h4><div class="fgrid">${A.FONTS.map(f=>`<button type="button" class="fcard ${cur===f?'on':''}" data-font="${esc(f)}"><span class="fs" style="font-family:'${esc(f)}',Cairo,sans-serif">عبدالرحمن عطيه</span><small>${esc(f)}</small></button>`).join('')}</div>
    <div class="ag" style="margin-top:14px">${F('أو اكتب اسم أي خط من Google Fonts','design.fontCustom',{dir:'ltr',ph:'مثال: Lemonada',small:'يطبَّق بدل الخط المختار. اكتب الاسم بالضبط كما في fonts.google.com واتركه فارغًا لاستخدام الخط المختار.'})}</div></div>
   <div class="ac"><h4><i class="fa-solid fa-toggle-on"></i> ما يظهر في الموقع</h4><div class="ag">${TG('شاشة التحميل (صورتك واسمك)','ui.loader')}${TG('الشريط المتحرك أعلى الصفحة','ui.ticker')}${TG('زر المحادثة المباشرة','ui.chat')}${TG('نموذج إضافة رأي للزوار','ui.reviewForm')}${TG('منع نسخ المحتوى وحفظ الصور بزر الفأرة الأيمن','design.protect')}</div></div>
