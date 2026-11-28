@@ -58,15 +58,15 @@ service cloud.firestore {
     match /messages/{id} {
       allow create: if (signedIn() && request.resource.data.uid == request.auth.uid) || (isAdmin() && request.resource.data.uid is string);
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // Clients may only (a) mark admin messages as read and (b) set their own reaction ('c').
       allow update: if isAdmin()
                     || (signedIn()
                         && resource.data.uid == request.auth.uid
-                        && resource.data.fromAdmin == true
-                        && request.resource.data.uid == resource.data.uid
-                        && request.resource.data.text == resource.data.text
-                        && request.resource.data.sender == resource.data.sender
-                        && request.resource.data.fromAdmin == resource.data.fromAdmin
-                        && request.resource.data.readByClient == true);
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'readByClient'])
+                        && (!('readByClient' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (resource.data.fromAdmin == true && request.resource.data.readByClient == true))
+                        && (!('reactions' in request.resource.data.diff(resource.data).affectedKeys())
+                            || request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly(['c'])));
       allow delete: if isAdmin();
     }
 
