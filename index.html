@@ -2025,6 +2025,8 @@ function postRender(){
 $('adminContent').addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.tr!=null){const ar=trRows[+t.dataset.tr];if(ar){const v=t.value.trim();if(v)st().tr[ar]=v;else delete st().tr[ar];markDirty();A.renderSoft()}return}
+ if(t.dataset.hex){let h=t.value.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(h))h=h.split('').map(c=>c+c).join('');if(/^[0-9a-f]{6}$/i.test(h)){h='#'+h.toLowerCase();A.setPath(st(),t.dataset.hex,h);const pk=t.parentNode.querySelector('input[type=color]');if(pk)pk.value=h;t.style.outline='';markDirty();A.renderSoft()}else t.style.outline=t.value.trim()?'2px solid #ef4444':'';return}
+ if(t.type==='color'){const hx=t.parentNode.querySelector('input[data-hex]');if(hx){hx.value=t.value;hx.style.outline=''}}
  const p=t.dataset.b;if(!p)return;
  let v=t.type==='checkbox'?t.checked:(t.dataset.t==='num'?(t.value===''?0:Number(t.value)):t.value);
  A.setPath(st(),p,v);markDirty();A.renderSoft();
@@ -2334,7 +2336,7 @@ const VIEWS={
  experience:()=>{const a=st().experiences;return H('الخبرة','المسار المهني')+a.map((e,i)=>`<div class="ac"><div class="ag">${F('الفترة',`experiences.${i}.period`)}${F('الدور',`experiences.${i}.role`)}${F('الشركة',`experiences.${i}.company`)}${F('الوصف',`experiences.${i}.desc`,{ta:1,rows:3,cls:'full'})}</div><div class="ar" style="margin-top:10px">${MV('experiences',i,a.length)}${ACT('del','experiences',i,'حذف','dng')}</div></div>`).join('')+ACT('add','experiences',0,'+ إضافة خبرة','dark')},
  links:()=>H('الروابط والتواصل','روابط حساباتك على المنصات (الفارغ لا يظهر)')+`<div class="ac"><div class="ag">${F('فيسبوك','social.facebook',{dir:'ltr'})}${F('إنستجرام','social.instagram',{dir:'ltr'})}${F('واتساب (رابط)','social.whatsapp',{dir:'ltr'})}${F('Behance','social.behance',{dir:'ltr'})}${F('LinkedIn','social.linkedin',{dir:'ltr'})}${F('X','social.x',{dir:'ltr'})}</div></div><div class="ac"><h4>روابط إضافية (تيك توك، يوتيوب، تيليجرام…)</h4>${st().extraLinks.map((l,i)=>`<div class="ac" style="background:transparent"><div class="ag">${F('الاسم',`extraLinks.${i}.name`)}${F('الرابط',`extraLinks.${i}.url`,{dir:'ltr'})}${F('الأيقونة',`extraLinks.${i}.icon`,{dir:'ltr',ph:'fa-brands fa-tiktok'})}</div><div class="ar" style="margin-top:8px">${ACT('del','extraLinks',i,'حذف','dng')}</div></div>`).join('')}${ACT('add','extraLinks',0,'+ إضافة رابط','dark')}</div>`,
  design:()=>{
-  const d=st().design,cp=(p,t,def)=>`<label class="af"><span>${t}</span><div class="ar" style="flex-wrap:nowrap"><input class="col" type="color" data-b="${p}" value="${esc(gv(p)||def)}">${/bg/.test(p)?`<button type="button" class="bsm" data-clr="${p}" title="الافتراضي">↺</button>`:''}</div></label>`;
+  const d=st().design,cp=(p,t,def)=>`<label class="af"><span>${t}</span><div class="ar" style="flex-wrap:nowrap"><input class="col" type="color" data-b="${p}" value="${esc(gv(p)||def)}"><input class="in hexin" type="text" data-hex="${p}" value="${esc(gv(p)||def)}" dir="ltr" maxlength="7" placeholder="#2563eb" spellcheck="false" autocomplete="off" style="width:104px;text-align:center;font-family:monospace">${/bg/.test(p)?`<button type="button" class="bsm" data-clr="${p}" title="الافتراضي">↺</button>`:''}</div></label>`;
   const cur=d.fontCustom?'':d.font;
   return H('المظهر والتحكم','الألوان والخلفية والخط وما يظهر في الموقع — التغيير يظهر مباشرة خلف اللوحة')+
   `<div class="ac"><h4><i class="fa-solid fa-palette"></i> الألوان</h4>
